@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Plagiarism Checker - Results</title>
+
+    <!-- Custom fonts for this template-->
+    <link href="static/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="static/css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+
+    <!-- Custom styles for plagiarism results -->
+    <style>
+        .similar-pair {
+            background-color: #f8f9fa;
+            border-left: 3px solid #4e73df;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .source-text {
+            color: #e74a3b;
+        }
+        .user-text {
+            color: #1cc88a;
+        }
+        .similarity-score {
+            font-weight: bold;
+        }
+        .progress-bar-success {
+            background-color: #1cc88a;
+        }
+        .progress-bar-warning {
+            background-color: #f6c23e;
+        }
+        .progress-bar-danger {
+            background-color: #e74a3b;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 260px;
+            width: 260px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                padding: 0;
+                margin: 0;
+            }
+            .container-fluid {
+                width: 100%;
+                margin: 0;
+                padding: 15px;
+            }
+            .card {
+                border: 1px solid #ddd;
+                margin-bottom: 20px;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+
+<body id="page-top">
+
+    <!-- Print Only Header -->
+    <div class="print-only">
+        <div class="text-center mb-4">
+            <h2>Plagiarism Check Report</h2>
+            <p>Generated on: <span id="report-date"></span></p>
+            <script>
+                document.getElementById('report-date').textContent = new Date().toLocaleString();
+            </script>
+        </div>
+    </div>
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion no-print" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/dashboard">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-laugh-wink"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Plagiarism Checker</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span></a>
+            </li>
+
+            <!-- Nav Item - History -->
+            <li class="nav-item">
+                <a class="nav-link" href="/history">
+                    <i class="fas fa-fw fa-history"></i>
+                    <span>Check History</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/feedback">
+                    <i class="fas fa-fw fa-feedback"></i>
+                    <span>Feedback</span></a>
+            </li> <!-- Add this line -->
+            <!-- Divider -->
+            <hr class="sidebar-divider">
+
+            <!-- Sidebar Toggler (Sidebar) -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow no-print">
+
+                    <!-- Sidebar Toggle (Topbar) -->
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <!-- Topbar Navbar -->
+                    <ul class="navbar-nav ml-auto">
+
+                        <div class="topbar-divider d-none d-sm-block"></div>
+
+                        <!-- Nav Item - User Information -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ current_user.username }}</span>
+                                <img class="img-profile rounded-circle"
+                                    src="static/img/undraw_profile.svg">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+
+                    </ul>
+
+                </nav>
+                <!-- End of Topbar -->
+
+                <!-- Begin Page Content -->
+                <div class="container-fluid" id="reportContent">
+
+                    <!-- Page Heading -->
+                    <h1 class="h3 mb-4 text-gray-800">Plagiarism Check Results</h1>
+                        <!-- Error Messages -->
+                    {% if errors %}
+                    <div class="alert alert-warning">
+                        <h4>Errors:</h4>
+                        <ul>
+                            {% for error in errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- Overall Similarity Score Card -->
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Overall Similarity Score</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h2 class="text-center mb-4">{{ result }}</h2>
+                                    
+                                    <div class="progress mt-3" style="height: 25px;">
+                                        {% set score = result.replace('%', '') | float %}
+                                        <div class="progress-bar 
+                                            {% if score < 30 %}bg-success{% elif score < 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                            role="progressbar" 
+                                            style="width: {{ score }}%;" 
+                                            aria-valuenow="{{ score }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100">
+                                            {{ score }}%
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mt-4">
+                                        <div class="col-md-6">
+                                            <div class="card border-left-info shadow h-100 py-2">
+                                                <div class="card-body">
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col mr-2">
+                                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                                Verbatim Match Score</div>
+                                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ verbatim_score }}</div>
+                                                            <div class="text-muted">Direct text matches</div>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card border-left-warning shadow h-100 py-2">
+                                                <div class="card-body">
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col mr-2">
+                                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                                Paraphrase Score</div>
+                                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ paraphrase_score }}</div>
+                                                            <div class="text-muted">Semantic similarity (paraphrasing)</div>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <i class="fas fa-quote-right fa-2x text-gray-300"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="chart-container">
+                                        <canvas id="similarityPieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Potentially Paraphrased Content -->
+                    {% if similar_pairs and similar_pairs|length > 0 %}
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-warning">Potentially Paraphrased Content</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3">The following content appears to be paraphrased from source material:</p>
+                            
+                            {% for source_text, user_text, similarity in similar_pairs %}
+                            <div class="similar-pair">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Source Text:</strong>
+                                        <p class="source-text">{{ source_text }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Your Text:</strong>
+                                        <p class="user-text">{{ user_text }}</p>
+                                    </div>
+                                </div>
+                                <div class="similarity-score mt-2">
+                                    <i class="fas fa-percentage fa-sm"></i> Similarity: {{ (similarity * 100) | round(1) }}%
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Potential Sources -->
+                    {% if sources|length > 0 %}
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-info">Potential Sources</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                {% for source_detail in source_details %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <a href="{{ source_detail.url }}" target="_blank" class="text-primary">
+                                            {{ source_detail.url }}
+                                        </a>
+                                        <span class="badge badge-secondary ml-2">{{ source_detail.source }}</span>
+                                    </div>
+                                    <span class="badge badge-primary badge-pill">{{ loop.index }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-info">Potential Sources</h6>
+                        </div>
+                        <div class="card-body">
+                            <p>No external sources found.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Check type information -->
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Check Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Content Type:</strong> 
+                                {% if check_type == 'text' %}
+                                    <span class="badge badge-primary">Text</span>
+                                {% elif check_type == 'code' %}
+                                    <span class="badge badge-warning">Code</span>
+                                {% elif check_type == 'document' %}
+                                    <span class="badge badge-info">Document</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">{{ check_type }}</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Date:</strong> <span id="check-date">{{ check_date if check_date else '' }}</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="text-center mt-4 mb-5 no-print">
+                        <a href="/dashboard" class="btn btn-primary btn-icon-split">
+                            <span class="icon text-white-50">
+                                <i class="fas fa-arrow-left"></i>
+                            </span>
+                            <span class="text">Back to Dashboard</span>
+                        </a>
+                        <button onclick="downloadReport()" class="btn btn-success btn-icon-split ml-2">
+                            <span class="icon text-white-50">
+                                <i class="fas fa-download"></i>
+                            </span>
+                            <span class="text">Download Report</span>
+                        </button>
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white no-print">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright © Plagiarism Checker 2024</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded no-print" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="/logout">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="static/vendor/jquery/jquery.min.js"></script>
+    <script src="static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="static/vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="static/js/sb-admin-2.min.js"></script>
+
+    <!-- HTML2PDF library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- PDF generation script -->
+    <script>
+        function downloadReport() {
+            // Store date for the report
+            var today = new Date().toLocaleString();
+            document.getElementById('report-date').textContent = today;
+            
+            // PDF options
+            var options = {
+                margin: [10, 10, 10, 10],
+                filename: 'plagiarism-report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Get the report content
+            var element = document.getElementById('reportContent');
+            
+            // Generate PDF
+            html2pdf().from(element).set(options).save();
+        }
+
+        // Set current date if not provided by server
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!document.getElementById('check-date').textContent.trim()) {
+                document.getElementById('check-date').textContent = new Date().toLocaleString();
+            }
+            
+            // Create the pie chart
+            createSimilarityPieChart();
+        });
+        
+        // Function to create the similarity pie chart
+        function createSimilarityPieChart() {
+            // Get the score from the page
+            let scoreText = "{{ result }}";
+            let score = parseFloat(scoreText.replace('%', ''));
+            let originalContent = 100 - score;
+            
+            // Verbatim and paraphrase scores
+            let verbatimScoreText = "{{ verbatim_score }}";
+            let paraphraseScoreText = "{{ paraphrase_score }}";
+            
+            let verbatimScore = parseFloat(verbatimScoreText.replace('%', ''));
+            let paraphraseScore = parseFloat(paraphraseScoreText.replace('%', ''));
+            
+            // If the verbatim and paraphrase scores are not available, use the overall score
+            if (isNaN(verbatimScore) || isNaN(paraphraseScore)) {
+                verbatimScore = score * 0.4; // Estimate
+                paraphraseScore = score * 0.6; // Estimate
+            }
+            
+            // Colors based on level of similarity
+            let backgroundColor = ['#36b9cc', '#1cc88a']; // Info blue for similar, Success green for original
+            if (score >= 30 && score < 60) {
+                backgroundColor[0] = '#f6c23e'; // Warning yellow for medium similarity
+            } else if (score >= 60) {
+                backgroundColor[0] = '#e74a3b'; // Danger red for high similarity
+            }
+            
+            // Get the canvas element
+            var ctx = document.getElementById('similarityPieChart').getContext('2d');
+            
+            // Create the pie chart
+            var myPieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Similar Content', 'Original Content'],
+                    datasets: [{
+                        data: [score, originalContent],
+                        backgroundColor: backgroundColor,
+                        hoverBackgroundColor: backgroundColor,
+                        hoverBorderColor: "rgba(234, 236, 244, 1)",
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    tooltips: {
+                        backgroundColor: "rgb(255,255,255)",
+                        bodyFontColor: "#858796",
+                        borderColor: '#dddfeb',
+                        borderWidth: 1,
+                        xPadding: 15,
+                        yPadding: 15,
+                        displayColors: false,
+                        caretPadding: 10,
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+                                return data.labels[tooltipItem.index] + ': ' + data.datasets[0].data[tooltipItem.index] + '%';
+                            }
+                        }
+                    },
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    },
+                    cutoutPercentage: 0,
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>
